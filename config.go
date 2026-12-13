@@ -61,10 +61,10 @@ func LoadConfig() *Config {
 	}
 
 	return &Config{
-		BanIpPath:		strings.TrimSpace(getEnvOrDefault("BANIP_TXT", "banip.txt")),
-		EVEPath:        strings.TrimSpace(getEnvOrDefault("EVE_LOG", "/var/log/suricata/eve.json")),
-		ContextPath:    getEnvOrDefault("NETWORK_CONTEXT_PATH", "/app/network_context.md"),
-		CachePath:      getEnvOrDefault("BENIGN_CACHE_PATH", "/app/benign_cache.json"),
+		BanIpPath:		strings.TrimSpace(getEnvOrDefault("BANIP_TXT_PATH", "/app/data/banip.txt")),
+		EVEPath:        strings.TrimSpace(getEnvOrDefault("EVE_LOG_PATH", "/var/log/suricata/eve.json")),
+		ContextPath:    getEnvOrDefault("NETWORK_CONTEXT_PATH", "/app/data/network_context.md"),
+		CachePath:      getEnvOrDefault("BENIGN_CACHE_PATH", "/app/data/benign_cache.json"),
 		BenignTTL:      benignTTL,
 		Models:         models,
 		BaseURL:        strings.TrimSpace(getEnvOrDefault("AI_BASE_URL", "http://ollama:11434/v1")),
