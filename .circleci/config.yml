@@ -8,6 +8,18 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Validate environment
+          command: |
+            if [ -z "$DOCKER_USER" ]; then
+              echo "ERROR: DOCKER_USER is not set"
+              exit 1
+            fi
+            if [ -z "$DOCKER_PASSWORD" ]; then
+              echo "ERROR: DOCKER_PASSWORD is not set"
+              exit 1
+            fi
+            echo "DOCKER_USER=$DOCKER_USER"
+      - run:
           name: Build Docker image
           command: |
             docker build -t $DOCKER_USER/suricata-triage:latest .
@@ -25,6 +37,8 @@ workflows:
   build-main:
     jobs:
       - build-and-push:
+          context:
+            - docker
           filters:
             branches:
               only: main
