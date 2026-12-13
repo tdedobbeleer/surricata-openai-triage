@@ -2,7 +2,6 @@ package main
 
 import (
 	"strconv"
-	"time"
 )
 
 type AlertEvent struct {
@@ -138,6 +137,28 @@ func (e *AlertEvent) GetSeverity() int {
 		return e.Alert.Severity
 	}
 	return 3
+}
+
+func (e *AlertEvent) GetSrcIP() string {
+	return e.SrcIP
+}
+
+func (e *AlertEvent) GetDestIP() string {
+	return e.DestIP
+}
+
+func (e *AlertEvent) GetSignature() string {
+	if e.Alert != nil {
+		return e.Alert.Signature
+	}
+	return "N/A"
+}
+
+func (e *AlertEvent) GetSignatureID() int {
+	if e.Alert != nil {
+		return e.Alert.SignatureID
+	}
+	return 0
 }
 
 func (e *AlertEvent) GetFlowString() string {

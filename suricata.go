@@ -51,7 +51,7 @@ func (s *SuricataTailer) Start() error {
 	s.curModTime = info.ModTime()
 
 	file.Seek(0, 2)
-	Logf("Tailing %s from offset %d", s.EVEPath, file.Size())
+	Logf("Tailing %s from offset %d", s.EVEPath, info.Size())
 
 	return nil
 }
