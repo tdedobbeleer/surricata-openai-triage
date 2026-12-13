@@ -40,6 +40,7 @@ func (e *TriageEngine) ProcessEvent(evt *AlertEvent) {
 
 	if e.isNoisy(evt) {
 		e.Config.IncrementStat("skipped_noisy")
+		Logf("SKIP noisy: sig='%s' src=%s dst=%s", evt.GetSignature(), evt.GetSrcIP(), evt.GetDestIP())
 		return
 	}
 
@@ -47,6 +48,7 @@ func (e *TriageEngine) ProcessEvent(evt *AlertEvent) {
 
 	if IsCachedBenign(e.Config, evt) {
 		e.Config.IncrementStat("skipped_cached")
+		Logf("SKIP cached: sig='%s' src=%s dst=%s", evt.GetSignature(), evt.GetSrcIP(), evt.GetDestIP())
 		return
 	}
 
@@ -57,6 +59,7 @@ func (e *TriageEngine) ProcessEvent(evt *AlertEvent) {
 	if exists && now.Sub(lastSeen) < time.Duration(e.dedupSeconds)*time.Second {
 		e.seenMu.Unlock()
 		e.Config.IncrementStat("skipped_dedup")
+		Logf("SKIP dedup: sig='%s' src=%s dst=%s (last seen %v ago)", evt.GetSignature(), evt.GetSrcIP(), evt.GetDestIP(), now.Sub(lastSeen))
 		return
 	}
 	e.seenAlerts[key] = now

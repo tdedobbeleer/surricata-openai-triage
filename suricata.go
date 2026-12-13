@@ -127,8 +127,8 @@ func (s *SuricataTailer) IncrementStat(field string) {
 func (s *SuricataTailer) LogStats() {
 	s.statsMu.Lock()
 	now := time.Now()
-	if now.Sub(s.lastStatsLog) >= 300*time.Second {
-		Logf("HEARTBEAT (last 5m): alerts=%d triaged=%d cached=%d noisy=%d dedup=%d",
+	if now.Sub(s.lastStatsLog) >= 30*time.Second {
+		Logf("HEARTBEAT (last 30s): alerts=%d triaged=%d cached=%d noisy=%d dedup=%d",
 			s.stats.AlertsTotal, s.stats.Triaged, s.stats.SkippedCached, s.stats.SkippedNoisy, s.stats.SkippedDedup)
 		s.stats = Stats{}
 		s.lastStatsLog = now
