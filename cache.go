@@ -9,10 +9,11 @@ import (
 )
 
 var (
-	benignCache   map[string]BenignCacheEntry
-	cachePath     string
-	cacheMu       sync.RWMutex
-	cacheLoaded   bool
+	benignCache map[string]BenignCacheEntry
+	cachePath   string
+	cacheMu     sync.RWMutex
+	cacheLoaded bool
+	saveMu      sync.Mutex
 )
 
 func InitCache(path string) {
@@ -23,7 +24,10 @@ func InitCache(path string) {
 func loadCache() {
 	cacheMu.Lock()
 	defer cacheMu.Unlock()
+	loadCacheLocked()
+}
 
+func loadCacheLocked() {
 	if cacheLoaded {
 		return
 	}
@@ -45,6 +49,9 @@ func loadCache() {
 }
 
 func saveCache() {
+	saveMu.Lock()
+	defer saveMu.Unlock()
+
 	cacheMu.RLock()
 	cache := make(map[string]BenignCacheEntry, len(benignCache))
 	for k, v := range benignCache {
@@ -89,32 +96,31 @@ func MakeBenignKey(cfg *Config, evt *AlertEvent) string {
 }
 
 func IsCachedBenign(cfg *Config, evt *AlertEvent) bool {
-	cacheMu.RLock()
-	defer cacheMu.RUnlock()
-
-	if !cacheLoaded {
-		loadCache()
-	}
+	loadCache()
 
 	key := MakeBenignKey(cfg, evt)
+
+	cacheMu.RLock()
 	entry, ok := benignCache[key]
 	if !ok {
+		cacheMu.RUnlock()
 		return false
 	}
 
-	now := float64(time.Now().Unix())
-	if now-entry.Timestamp > cfg.BenignTTL.Seconds() {
-		delete(benignCache, key)
-		saveCache()
-		return false
+	expired := float64(time.Now().Unix())-entry.Timestamp > cfg.BenignTTL.Seconds()
+	contextExpired := false
+	if !expired {
+		contextMu.RLock()
+		contextMtime := float64(cachedContextMtime.Unix())
+		contextMu.RUnlock()
+		contextExpired = contextMtime > 0 && entry.ContextMtime < contextMtime
 	}
+	cacheMu.RUnlock()
 
-	contextMu.RLock()
-	contextMtime := float64(cachedContextMtime.Unix())
-	contextMu.RUnlock()
-
-	if contextMtime > 0 && entry.ContextMtime < contextMtime {
+	if expired || contextExpired {
+		cacheMu.Lock()
 		delete(benignCache, key)
+		cacheMu.Unlock()
 		saveCache()
 		return false
 	}
@@ -123,12 +129,7 @@ func IsCachedBenign(cfg *Config, evt *AlertEvent) bool {
 }
 
 func RecordBenignDecision(cfg *Config, evt *AlertEvent, verdict *Verdict) {
-	cacheMu.Lock()
-	defer cacheMu.Unlock()
-
-	if !cacheLoaded {
-		loadCache()
-	}
+	loadCache()
 
 	key := MakeBenignKey(cfg, evt)
 	signature := "N/A"
@@ -140,11 +141,17 @@ func RecordBenignDecision(cfg *Config, evt *AlertEvent, verdict *Verdict) {
 	contextMtime := float64(cachedContextMtime.Unix())
 	contextMu.RUnlock()
 
+	cacheMu.Lock()
+	if benignCache == nil {
+		benignCache = make(map[string]BenignCacheEntry)
+	}
 	benignCache[key] = BenignCacheEntry{
 		Timestamp:    float64(time.Now().Unix()),
 		ContextMtime: contextMtime,
 		Signature:    signature,
 		Title:        verdict.Title,
 	}
+	cacheMu.Unlock()
+
 	saveCache()
 }
