@@ -1,0 +1,35 @@
+version: 2.1
+
+orbs:
+  docker: circleci/docker@2.5.0
+
+jobs:
+  build-and-push:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - setup_remote_docker:
+          version: "24.0"
+          docker_layer_caching: true
+      - run:
+          name: Build Docker image
+          command: |
+            docker build -t $DOCKER_USER/suricata-triage:latest .
+            docker tag $DOCKER_USER/suricata-triage:latest $DOCKER_USER/suricata-triage:$CIRCLE_SHA1
+      - run:
+          name: Login to Docker Hub
+          command: echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin
+      - run:
+          name: Push Docker images
+          command: |
+            docker push $DOCKER_USER/suricata-triage:latest
+            docker push $DOCKER_USER/suricata-triage:$CIRCLE_SHA1
+
+workflows:
+  build-master:
+    jobs:
+      - build-and-push:
+          filters:
+            branches:
+              only: master
