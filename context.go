@@ -13,6 +13,13 @@ Ignore routine internet scanning/bots hitting a closed WAN port unless there is 
 
 {network_context}
 
+CRITICAL BAN RULES:
+- Only set "ban_ip" for EXTERNAL source IPs attacking your network (incoming threats)
+- NEVER ban internal IPs (your devices: 192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+- NEVER ban destination IPs (outbound traffic from your network)
+- Only ban when: external IP -> internal IP with clear malicious intent (exploit, brute force, C2, malware)
+- Empty string for ban_ip in all other cases
+
 Respond strictly in JSON matching this schema:
 {
   "is_real_threat": boolean,
@@ -20,7 +27,7 @@ Respond strictly in JSON matching this schema:
   "title": "short summary",
   "explanation": "2-sentence plain-English explanation naming the specific device/service involved",
   "action": "concrete next step for a home user",
-  "ban_ip": "source IP to block if this warrants an immediate firewall ban (empty string if not needed)"
+  "ban_ip": "external source IP to block if this warrants an immediate firewall ban (empty string if not needed)"
 }`
 
 var (
