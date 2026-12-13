@@ -20,6 +20,7 @@ type Config struct {
 	DedupSeconds     int
 	NoisePrefixes    []string
 	Stats            *Stats
+	BanIpPath        string
 }
 
 func LoadConfig() *Config {

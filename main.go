@@ -8,12 +8,14 @@ import (
 	"time"
 )
 
+var cfg *Config
+
 func serveBanIpFile(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, cfg.BanIpPath)
 }
 
 func main() {
-	cfg := LoadConfig()
+	cfg = LoadConfig()
 
 	if cfg.DiscordWebhook == "" {
 		Log("Error: DISCORD_WEBHOOK_URL environment variable is required")
