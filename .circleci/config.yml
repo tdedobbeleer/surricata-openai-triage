@@ -1,17 +1,12 @@
 version: 2.1
 
-orbs:
-  docker: circleci/docker@2.5.0
-
 jobs:
   build-and-push:
-    docker:
-      - image: cimg/base:stable
+    machine:
+      image: ubuntu-2204:2024.04.1
+      docker_layer_caching: true
     steps:
       - checkout
-      - setup_remote_docker:
-          version: "24.0"
-          docker_layer_caching: true
       - run:
           name: Build Docker image
           command: |
