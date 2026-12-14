@@ -41,9 +41,14 @@ func (c *DiscordClient) SendAlert(evt *AlertEvent, verdict *Verdict) error {
 		destPort = intToString(evt.DestPort)
 	}
 
+	description := verdict.Explanation
+	if verdict.BanIP != "" {
+		description += "\n\n**IP " + verdict.BanIP + " added to BanIP Blocklist.**"
+	}
+
 	embed := DiscordEmbed{
 		Title:       "[" + verdict.Severity + "] " + verdict.Title,
-		Description: verdict.Explanation,
+		Description: description,
 		Color:       color,
 		Fields: []DiscordEmbedField{
 			{
