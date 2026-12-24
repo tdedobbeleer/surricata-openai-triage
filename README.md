@@ -85,7 +85,7 @@ services:
       - BANIP_TXT_PATH=/app/data/banip.txt
       - NETWORK_CONTEXT_PATH=/app/data/network_context.md
       - BENIGN_CACHE_PATH=/app/data/benign_cache.json
-      - AI_API_KEY=dumy #Set your API key here
+      - AI_API_KEY=dummy #Set your API key here
       - AI_BASE_URL=https://api.groq.com/openai/v1 #Groq or different openAI api
       - AI_MODEL=openai/gpt-oss-120b #Primary Model
       - AI_BACKUP_MODELS=openai/gpt-oss-20b,qwen/qwen3.8-27b #Backup model
@@ -182,7 +182,7 @@ Place your inventory at `triage/network_context.md`. Example:
 - What should certainly be caught, when do you want to ban an ip, ... ?
 ```
 
-## This context is passed to the AI so it knows what's expected vs. suspicious.
+This context is passed to the AI so it knows what's expected vs. suspicious.
 
 ## AI Backend
 
