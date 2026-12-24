@@ -36,7 +36,7 @@ jobs:
             docker push $DOCKER_USER/suricata-triage:$CIRCLE_SHA1
 
 workflows:
-  build-main:
+  build-on-push:
     jobs:
       - build-and-push:
           context:
@@ -44,9 +44,18 @@ workflows:
           filters:
             branches:
               only: main
+
+  build-on-schedule:
     triggers:
       - schedule:
           cron: "0 0 1 * *"
+          filters:
+            branches:
+              only: main
+    jobs:
+      - build-and-push:
+          context:
+            - docker
           filters:
             branches:
               only: main
