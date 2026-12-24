@@ -4,7 +4,6 @@ jobs:
   build-and-push:
     machine:
       image: ubuntu-2204:2024.04.1
-      docker_layer_caching: true
     steps:
       - checkout
       - run:
@@ -19,6 +18,9 @@ jobs:
               exit 1
             fi
             echo "DOCKER_USER=$DOCKER_USER"
+      - run:
+          name: Run tests
+          command: go test ./...
       - run:
           name: Build Docker image
           command: |
