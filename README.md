@@ -14,10 +14,13 @@ cd surricata-openai-triage
 mkdir -p config rules logs evebox/data triage
 
 # 3. Generate network inventory (see below) and place at triage/network_context.md
+touch triage/network_context.md
+
 # 4. Create a placeholder banip.txt
 touch triage/banip.txt
 
 # 5. Edit docker-compose.yml with your Discord webhook and API keys
+
 # 6. Start everything
 docker compose up -d
 
